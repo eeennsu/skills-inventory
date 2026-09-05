@@ -5,12 +5,11 @@
 // Enforces the cross-tool conventions we standardized so they don't drift:
 //  1. Every skill declares `allowed-tools` in frontmatter.
 //  2. No skill hardcodes a Claude-only model alias as a spawn directive
-//     (`model: "haiku|sonnet|opus|fable"`) — use role words instead.
-//     Convention: spawn instructions SET the subagent model explicitly as an
-//     action ("set the model explicitly; do not inherit the session model"),
-//     phrased in role words (a fast, low-cost tier / a strong model) with the
-//     per-tool alias only as an unquoted example — subagents otherwise inherit
-//     the (often expensive) main-session model.
+//     (`model: "haiku|sonnet|opus|fable"`). Convention: a skill body names a
+//     subagent by role and tier in words ("a read only scout on a fast, low
+//     cost model"); the per-client model choice lives in the agent definition
+//     (`.claude/agents/*.md` on Claude Code), and a subagent that does real
+//     reasoning inherits the session model.
 //  3. No skill names THE subagent tool in prose ("the Agent tool",
 //     "spawn an Agent", "the Task tool") — stay capability-first.
 //  4. No non-git shell glue that breaks on PowerShell in a SKILL body
@@ -27,9 +26,6 @@
 //  9. A marked contract block duplicated across skills stays byte-identical.
 // 10. No em or en dash in any instruction file or `description` (the skills teach
 //     the no-dash rule, so their own prose follows it).
-// 11. No hyphen in prose. Compounds become simple words (read only, not read-only).
-//     Code, paths, flags, ALL CAPS keywords, and the parsed artifact literals
-//     (in-progress, gap-fill, whole-repo, Follow-up, pre-flight) keep theirs.
 //
 // Budgets (rule 5) are also reported as utilization on every run, and anything
 // above WARN_AT is called out while it is still passing. See BUDGET POLICY below.
@@ -41,8 +37,9 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SKILLS_DIR = new URL('../skills/', import.meta.url).pathname;
+const SKILLS_DIR = fileURLToPath(new URL('../skills/', import.meta.url));
 const violations = [];
 const warnings = []; // over WARN_AT but still under budget — visible, not fatal
 const sizes = []; // { rel, words, bytes } per .md file, for the word-count report
@@ -176,37 +173,12 @@ function frontmatter(text) {
   return m ? m[1] : '';
 }
 
-// Rule 11 helpers. Prose carries no hyphens; code does. Mask every exempt region
-// with spaces (never delete, so byte offsets still map to line numbers), then any
-// hyphenated word left standing is prose and must be rewritten into simple words.
-const MASK = (s) => ' '.repeat(s.length);
-function proseOnly(text) {
-  return text
-    .replace(/```[\s\S]*?```/g, MASK)      // fenced code blocks
-    .replace(/`[^`\n]+`/g, MASK)           // inline code spans
-    .replace(/<!--[\s\S]*?-->/g, MASK)     // html comments (contract markers)
-    .replace(/\]\([^)]*\)/g, MASK)         // markdown link targets
-    .replace(/https?:\/\/\S+/g, MASK)      // bare urls
-    // Frontmatter keys are defined by the Agent Skills spec (`allowed-tools`), so
-    // only the description value is prose. Mask the keys, keep the description.
-    .replace(/^---\n[\s\S]*?\n---/m, (fm) =>
-      fm.split('\n').map((l) => (/^description:/.test(l) ? l : MASK(l))).join('\n')
-    );
-}
-// Named things the skills MATCH ON: values they write into artifacts, phase names,
-// and section headings. Renaming one is a migration across skills, not a copy edit,
-// so these keep their hyphens everywhere, backticked or not.
-//   in-progress, gap-fill, whole-repo  values and phase names other skills read
-//   Follow-up                          a spec section heading
-//   pre-flight                         the named phase every skill runs before it acts
-const PARSED_LITERALS = new Set([
-  'in-progress', 'gap-fill', 'whole-repo', 'Follow-up', 'follow-up', 'pre-flight', 'Pre-flight',
-]);
-const isExemptTerm = (w) => /^[A-Z0-9-]+$/.test(w) || PARSED_LITERALS.has(w);
 
 function check(path) {
-  const rel = path.slice(SKILLS_DIR.length);
-  const text = readFileSync(path, 'utf8');
+  const rel = path.slice(SKILLS_DIR.length).split('\\').join('/');
+  // Windows checkouts with autocrlf see CRLF; the rules and byte budgets are
+  // written for the LF form the repo stores.
+  const text = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
   const isSkillMd = rel.endsWith('/SKILL.md');
 
   // Word-count report data (rule 5 companion): track every .md so a size
@@ -260,21 +232,6 @@ function check(path) {
       violations.push(`${rel}: ${bytes} bytes exceeds its support-file budget of ${budget} — condense or split before it lands`);
     } else if (bytes / budget > WARN_AT) {
       warnings.push(`${rel}: ${bytes}/${budget} bytes (${(100 * bytes / budget).toFixed(1)}% of support-file budget)`);
-    }
-  }
-
-  // Rule 11 — no hyphen in prose. Code, paths, flags, ALL CAPS keywords, and the
-  // parsed artifact literals keep theirs; ordinary compounds become simple words.
-  {
-    const masked = proseOnly(text);
-    const seen = new Set();
-    for (const m of masked.matchAll(/[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+/g)) {
-      if (isExemptTerm(m[0])) continue;
-      const line = masked.slice(0, m.index).split('\n').length;
-      const key = `${line}:${m[0]}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      violations.push(`${rel}:${line}: hyphen in prose \`${m[0]}\` — write it as simple words (code, paths, and flags keep theirs)`);
     }
   }
 

@@ -170,7 +170,7 @@ Read MODE_FILE_PATH now and follow that mode file as the only mode specific inst
 
 ## Expert rules that apply to all modes
 
-**On output style:** follow the output style block (plain words; no dash or hyphen as punctuation; hyphens only inside code and literals like `kebab-case` or `AC-1`). In the spec, gloss each technical term in a short plain parenthetical so a busy reader keeps up.
+**On output style:** follow the output style block (plain words, no em or en dash). In the spec, gloss each technical term in a short plain parenthetical so a busy reader keeps up.
 
 **On the `## Summary` (write it first, plain words):**
 - The spec opens with `## Summary` right after the `**Status**:` line and before `## Context`. Write it first. It is the human quick read everyone sees first, technical or not: 2 to 4 short plain sentences saying what this decision is, why it was made, and what it means for building. A busy reader should get the gist in about 20 seconds. Gloss any jargon in plain words. (Umbrella children carry no `**Status**:` line, but still open with a plain `## Summary`.)
@@ -237,7 +237,7 @@ Read MODE_FILE_PATH now and follow that mode file as the only mode specific inst
 Lead with the decision; the mode, operation, and follow-up detail are in the spec (per `docs/conventions.md`). This block feeds the preview and the spoken summary in `after-subagent.md`. Template:
 
 ```
-## /architect complete Â· <create | update | supersede> <mode> spec
+## /architect complete · <create | update | supersede> <mode> spec
 
 **Decided: <one sentence>.** Key tradeoff: <one sentence>.
 Spec written to <file path>.
