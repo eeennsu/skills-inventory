@@ -12,11 +12,11 @@ File path: `docs/specs/NNNN-kebab-case-title.md`
 
 ## Summary
 
-<!-- HUMAN QUICK READ (plain words, no dashes). Everyone reads this first, technical or not. -->
+<!-- HUMAN QUICK READ (plain words, no em or en dash). Everyone reads this first, technical or not. -->
 <Plain language overview in 2 to 4 short sentences. Say what this decision is, why it was made,
 and what it means for building. A busy reader (technical or not) should get the gist in about 20
-seconds. Explain any technical term in plain words (a short gloss in parentheses). Use no dashes
-of any kind.>
+seconds. Explain any technical term in plain words (a short gloss in parentheses). No em or en
+dash.>
 
 ## Context
 
@@ -100,7 +100,7 @@ Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 |---|---|---|---|---|---|
 | /resource | POST | field:type (req) | id, status | bearer | 409, 422 |
 
-**Value sourcing** (every value each action produces, computes, or displays names where it comes from; a required value with no named source is an undecided input, resolve it before this spec is done, do NOT leave the build to invent it):
+**Value sourcing** (every value each action produces, computes, or displays names where it comes from; a required value with no named source is an undecided input, resolve it before this spec is done, do not leave the build to invent it):
 | Action | Value produced / displayed | Source |
 |---|---|---|
 | <action> | <the value> | <an input param · a DB column · derived from X · decided in spec N> |
@@ -115,7 +115,7 @@ Do not repeat the pros/cons list, explain the reasoning. 1 to 3 paragraphs.>
 **Configuration required**:
 - `ENV_VAR_NAME`: purpose (omit section if no new env vars or credentials are needed)
 
-<!-- Acceptance criteria are NOT restated here; they live once, IDed, in ## Requirements (the contract).
+<!-- Acceptance criteria are not restated here; they live once, IDed, in ## Requirements (the contract).
      Reference their IDs (AC-N) from the test scenarios below and from ## Build plan tasks. -->
 
 **Critical test scenarios** (each maps to an acceptance criterion in ## Requirements):
@@ -176,7 +176,7 @@ N. <Build task>, satisfies **AC-N**
      When REFERENCES_LEVEL is `none`, omit this whole section AND add no (basis: ...) citations
      anywhere in the spec. The Rationale (the reasoning itself) still stays; only the citations and
      links are gated, so a `none` document reads clean.
-     What this decision is grounded in. Group as below; omit empty groups. NEVER fabricate a URL,
+     What this decision is grounded in. Group as below; omit empty groups. never fabricate a URL,
      name the source/practice instead. The *Links* group appears only at the `sources+links` level,
      and every link in it must have been web verified during the Stage (c) landscape / tool-discovery
      check (at `sources` there is no Links group). No link is fetched at write time or re-fetched
@@ -238,9 +238,9 @@ The spec's status mirrors its feature's build lifecycle (scope: planned→`Propo
 
 | Status | Meaning |
 |---|---|
-| `Proposed` | spec written, decision agreed, feature NOT yet built. Set by /architect at creation. |
+| `Proposed` | spec written, decision agreed, feature not yet built. Set by /architect at creation. |
 | `In Progress` | The feature governed by this spec is being built. Set by /develop when the feature goes in-progress. |
-| `Accepted` | The feature is built and verified (scope `done`), the "done and dusted" state. A spec is NOT `Accepted` until its feature ships. Set by /develop on completion or reconciled by /sync. |
+| `Accepted` | The feature is built and verified (scope `done`), the "done and dusted" state. A spec is not `Accepted` until its feature ships. Set by /develop on completion or reconciled by /sync. |
 | `Superseded by [NNNN](NNNN-title.md)` | Replaced by a newer spec |
 | `Assumed` | Built on a decision that was never deliberated, via `/develop`'s build now override. Records the assumption, not a deliberated decision. Stays `Assumed`, and never blocks the feature's `done`, until `/architect` ratifies it (which sets `Accepted`) or supersedes it. Only `/develop` creates it; only `/architect` clears it. |
 
@@ -270,7 +270,7 @@ Where each audience's sections physically live depends on the spec shape:
 ## Writing rules
 
 - **Be concise: state each point once.** This spec is loaded by later builds, so words cost tokens every time. Write tight technical prose: prefer bullets and short sentences over long paragraphs with many clauses, never repeat the same point across Context, Rationale, and Consequences, and never pad. Brevity applies to the reasoning most; the build spec sections stay complete but trimmed of waffle.
-- Summary is the human quick read: plain words, 2 to 4 short sentences, no dashes; it comes first so everyone gets the gist fast
+- Summary is the human quick read: plain words, 2 to 4 short sentences, no em or en dash; it comes first so everyone gets the gist fast
 - Context describes the problem, not the solution; keep it to the forces that actually shaped the choice
 - **`## Options considered`**: describe each option fairly (no straw men) but compactly, a one to two sentence description plus a tight pros/cons of only the load bearing tradeoffs, not an essay per option
 - Rationale must reference specific forces from Context, not just repeat pros/cons; a few sentences, not paragraphs
