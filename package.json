@@ -1,5 +1,5 @@
 {
-  "name": "@jsmastery/skills",
+  "name": "@eeennsu/skills-inventory",
   "version": "2.0.0",
   "description": "A phase based engineering workflow as Agent Skills. Takes a change from a vague idea to shipped, verified, documented code, for any AI coding agent.",
   "keywords": [
@@ -8,16 +8,15 @@
     "ai-coding",
     "skills",
     "agent-skills",
-    "developer-tools",
-    "javascript-mastery"
+    "developer-tools"
   ],
-  "homepage": "https://github.com/JavaScript-Mastery-Pro/skills",
+  "homepage": "https://github.com/eeennsu/skills-inventory",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JavaScript-Mastery-Pro/skills.git"
+    "url": "https://github.com/eeennsu/skills-inventory.git"
   },
   "license": "MIT",
-  "author": "JavaScript Mastery",
+  "author": "eeennsu",
   "type": "module",
   "engines": {
     "node": ">=18"

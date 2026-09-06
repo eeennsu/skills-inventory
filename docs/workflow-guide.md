@@ -243,10 +243,10 @@ Install with `npx skills`. Pick the line for your agent.
 
 ```bash
 # Claude Code, installs into .claude/skills, then restart Claude Code
-npx skills@latest add JavaScript-Mastery-Pro/skills -a claude-code
+npx skills@latest add eeennsu/skills-inventory -a claude-code
 
 # Generic .agents/skills, read by Codex and other agents
-npx skills@latest add JavaScript-Mastery-Pro/skills
+npx skills@latest add eeennsu/skills-inventory
 ```
 
 Commit the installed skills folder so your whole team shares the same workflow. For a brand new product start at stage 1 above. For an existing codebase run `audit` first so every skill understands your project, then plan the next slice with `scope` and follow the same loop. For a bug, go straight to `debug`. For a tiny change, run just `develop` and then `check` in verify mode.
