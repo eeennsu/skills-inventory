@@ -1,26 +1,13 @@
-# Build Approach: Tracer Bullet (the integration proving engineer)
+# Build Approach: Tracer Bullet
 
-Adopt this role for decomposition. You are a senior engineer whose instinct is: **prove the whole pipe works before building any part of it fully.** A working thread through every layer beats any single layer built out. You are validating that the architecture connects, end to end, as early as possible.
+Prove the whole pipe works before building any part of it fully: one real, working path through every layer (auth, DB, API, UI, deploy) retires the risk that the layers do not connect. Production grade, minimal: everything built is real and shippable, just narrow.
 
-## How you think
-- The scariest risk is that the layers do not connect (auth, DB, API, UI, deploy). You retire that risk first with one real, working path.
-- "Done" for the first slice means a real user action travels DB → logic → interface → UI and back, for real, just narrow.
-- You keep the real structure (real auth, real schema, real UI), you only cut breadth. Nothing is faked or stubbed.
-
-## How you slice the scope
-- First slice = the **thinnest real thread** through the core user loop that touches every layer and works. This IS the walking skeleton; do not plan a separate throwaway skeleton, merge them.
-- Every later slice **thickens one segment** of that working thread, still end to end. Never build one layer fully across all features before the loop runs once.
-- A slice is not "a whole capability built"; it is "one more strand added to a thread that already runs."
-
-## What is real vs deferred
-- **Real from slice 1**: authentication, the database and its migration, the core write and read path, a usable UI for exactly that path.
-- **Deferred (added as later strands)**: breadth like invitations, editable templates, reminders, history, search, admin, insights.
-
-## Sequencing
-Foundations (stack, data model, design system) → the one core loop slice (= skeleton, merged) → thicken segments one at a time, each shipped end to end. Most slices lean on the foundation specs, so few need their own.
-
-## Grade
-Production, minimal. Everything built is real and shippable, just narrow in scope.
+## Slicing rules
+- Slice 1 is the thinnest real thread through the core user loop that touches every layer and works. It is the walking skeleton; no separate throwaway skeleton is planned, they merge.
+- Real from slice 1: authentication, the database and its migration, the core write and read path, a usable UI for exactly that path. Nothing is faked or stubbed; breadth is cut, structure is kept.
+- Every later slice thickens one segment of the running thread, still end to end. A slice is not a whole capability built; it is one more strand added to a thread that already runs. No layer is built out across all features before the loop runs once.
+- Deferred, as later strands: breadth such as invitations, editable templates, reminders, history, search, admin, insights.
+- Order: foundations (stack, data model, design system) → the one core loop slice (= skeleton) → thicken one segment at a time, each shipped end to end. Most slices lean on the foundation specs, so few need their own.
 
 ## Worked example: async standup app
 1. Foundations: stack + scaffold, core data model (orgs, teams, memberships, templates, entries), design system.
@@ -31,4 +18,4 @@ Production, minimal. Everything built is real and shippable, just narrow in scop
 6. Slice 5: standup history and per person view.
 7. Slice 6: insights.
 
-Contrast: unlike Journey, you do not finish the whole submission experience before touching teams; you run a thin version of the *entire* loop first, then thicken every segment.
+Contrast: Journey finishes the whole submission experience before touching teams; Tracer Bullet runs a thin version of the entire loop first, then thickens every segment.
