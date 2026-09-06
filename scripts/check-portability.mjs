@@ -63,8 +63,15 @@ const SKILL_BYTE_BUDGET = 32 * 1024;
 const SKILL_BYTE_OVERRIDES = {};
 const SUPPORT_MD_BYTE_BUDGET = 24 * 1024;
 const SUPPORT_MD_OVERRIDES = {
-  'architect/agent-prompt.md': 32 * 1024, // common spec writer prompt; ratchet down after more common-rule trimming
-  'architect/internal/design-conversation.md': 29 * 1024, // main-thread design walk; tool discovery split to internal/tool-discovery.md; split by stage if it grows further
+  // Retired: 'architect/agent-prompt.md' was 32K. The Fable prune took it from
+  // 28.4K to 17.2K (it stopped being a subagent brief with a placeholder layer),
+  // so it now fits the default with room to spare.
+  //
+  // Ratcheted 29K -> 26K: the same prune took this from 26.6K to 21.9K. It stays
+  // above the default because it carries the whole staged design walk, and at the
+  // 24K default it would sit at 91% and warn on every edit. Ratchet again, or
+  // split it by stage, if it grows.
+  'architect/internal/design-conversation.md': 26 * 1024,
 };
 const DESCRIPTION_CHAR_CAP = 400;
 const HOT_PATH_BUDGETS = [
@@ -74,7 +81,7 @@ const HOT_PATH_BUDGETS = [
     required: ['architect/SKILL.md', 'architect/internal/design-conversation.md', 'architect/internal/after-subagent.md'],
   },
   {
-    name: 'architect subagent write path',
+    name: 'architect spec write path',
     budget: 56 * 1024,
     required: ['architect/agent-prompt.md', 'architect/spec-template.md'],
     oneOf: [
