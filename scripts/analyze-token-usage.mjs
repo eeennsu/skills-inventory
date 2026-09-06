@@ -36,8 +36,9 @@ const TOP = Number(flag('--top', '12'));
 const projectOverride = flag('--project', null);
 
 function encodedCwd() {
-  // Claude Code encodes the cwd by replacing every "/" with "-".
-  return process.cwd().replace(/\//g, '-');
+  // Claude Code encodes the cwd by replacing every path separator (and the
+  // Windows drive colon) with "-": /a/b becomes -a-b, c:\a\b becomes c--a-b.
+  return process.cwd().replace(/[\\/:]/g, '-');
 }
 
 function resolveTranscript() {

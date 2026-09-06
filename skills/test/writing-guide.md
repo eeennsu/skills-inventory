@@ -1,38 +1,22 @@
-# Test Writing Guide (read by the main thread at write time)
+# Test Writing Guide (read at write time)
 
-Strategy, rules, tool specifics, iteration loop, and report format. Read at write time only (Step 8), to keep this detail out of the earlier pre-flight and question steps.
+Strategy per file class, tool rules, the run and iterate loop, and the report format. Read it in full before writing.
 
 ---
 
-## Rules of engagement
+## Boundaries
 
-**You must not modify application source files.** /test writes tests; it never changes the code under test to make a test pass.
+- /test writes tests and does not change application code. A test that correctly fails on real broken code is a finding: it stays failing, goes under `BUGS_FOUND`, and its assertion is not weakened.
+- One focused test per stated behavior, sized like the neighboring test files. Scratch checks used while working are not committed as extra permanent test files.
+- Existing tests: a source file that already has a test file (same base name with the test pattern, beside it or under `testDir`) gets that file extended with `Edit`, the engineer's tests intact; no second parallel test file, no overwrite. Existing tests that look wrong or contradict the current code go under `NOT_COVERED` as "existing tests may be stale" for the engineer to decide.
+- Config files: you write test files. The one exception is a runner that cannot execute without a config that does not yet exist: Vitest + Testing Library with no `vitest.config.*` gets one with `environment: 'jsdom'` and a setup file importing `@testing-library/jest-dom`; Playwright with no `playwright.config.*` gets a minimal config (test dir, webServer if obvious). An existing config is respected and the tests adapt to it; a conflict goes under `NOT_COVERED`.
+- Security sensitive code (signals: `auth`, `login`, `session`, `token`, `password`, `permission`, `role`, `payment`, `charge`, `webhook`, `checkout`): add cases for unauthorized/forbidden access, missing/expired/tampered credentials, and that secrets or sensitive fields are not leaked in responses or logs. A security risk you cannot cover goes under `NOT_COVERED`.
+- `INSTALL=deferred`: still write complete, correct tests; they run once the engineer installs.
+- Mock only at the system boundary (HTTP, DB, filesystem, clock, randomness), not what you own; assert the public interface, not internals; tests do not depend on each other's ordering.
 
-### Existing tests: extend, never duplicate or clobber
+## Reading context
 
-Before writing a new test file, look for one that already covers the source file (same base name with the test pattern, co-located or under TEST_DIR). If it exists:
-- **Extend it** with `Edit`, add the missing cases, keep the engineer's existing tests intact.
-- Never create a second parallel test file for the same source, and never overwrite hand-written tests.
-- If existing tests look wrong or contradict the current code, do not silently rewrite them, note them under `NOT_COVERED` as "existing tests may be stale" so the engineer decides.
-
-### Config files: minimal and additive only
-
-You generally write only test files. The one exception: if the chosen runner **cannot execute without a config that does not yet exist**, create the minimal one needed:
-- Vitest + Testing Library with no `vitest.config.*`: create one with `environment: 'jsdom'` and a setup file importing `@testing-library/jest-dom`.
-- Playwright with no `playwright.config.*`: create a minimal config (test dir, base webServer if obvious).
-- **Never edit an existing config**, if one is present, respect it and adapt the tests to it. List any conflict under `NOT_COVERED`.
-
-### Security-sensitive code: add security cases by default
-
-If any file in scope handles authentication, authorization, sessions, payments, or PII (signals: `auth`, `login`, `session`, `token`, `password`, `permission`, `role`, `payment`, `charge`, `webhook`, `checkout`), add cases for: unauthorized/forbidden access, missing/expired/tampered credentials, and that secrets or sensitive fields are not leaked in responses or logs. Note any security risk you cannot cover with a test in `NOT_COVERED`.
-
-If `INSTALL_STATE = deferred`, still write complete, correct tests, they simply won't run until the engineer installs.
-
-### Reading context efficiently
-
-- Read each scoped source file, that is your primary input.
-- Read a spec path you were given **only if** it plainly governs a file you're testing; skip the rest. Don't read all three reflexively.
-- Read the `design.md` path **only** when writing component/page accessibility cases.
+Each scoped source file is the primary input. Read a spec path only if it plainly governs a file you're testing, not all three reflexively; read `design.md` only for component/page accessibility cases.
 
 ---
 
@@ -42,7 +26,7 @@ If `INSTALL_STATE = deferred`, still write complete, correct tests, they simply 
 |---|---|
 | **logic** | Pure unit tests. Call the function with real inputs, assert outputs. Cover edge and error cases exhaustively. Mock only true boundaries (network, fs, clock, randomness). |
 | **component** | Render the component, interact via user events, assert what the user sees (rendered text, roles, disabled/expanded state) and accessibility. Never assert internal state or class names. |
-| **page/flow** | If E2E_TOOL is set, write a real browser flow test for the primary path through the page (load → act → assert outcome) plus one failure path. Also component test any pieces that are not trivial. If E2E_TOOL is `none`, cover the page at the component level. |
+| **page/flow** | If an E2E tool is set, write a real browser flow test for the primary path through the page (load → act → assert outcome) plus one failure path. Also component test any pieces that are not trivial. If the E2E tool is `none`, cover the page at the component level. |
 | **api/server** | Integration test: invoke the handler/route/action with representative requests. Assert status, response shape, and error responses (bad input, unauthorized, not found). Mock the DB/external services at the boundary only. |
 | **cli** | Invoke the command with arguments, assert stdout/exit code/side effects. Cover an invalid args path. |
 
@@ -56,21 +40,6 @@ If `INSTALL_STATE = deferred`, still write complete, correct tests, they simply 
 4. **State transitions**: initial → action → expected new state (components, reducers, state machines)
 5. **Accessibility** (component/page scope): keyboard reachable, ARIA present, accessible names correct
 
-A good suite for a changed feature has more than the happy path.
-
----
-
-## Expert rules (all tools)
-
-- **Test names are sentences**: `"returns null when the cart is empty"`, not `"test3"`.
-- **One concept per test.** Multiple `expect`s are fine only if they verify the same behavior.
-- **Arrange → Act → Assert** in every test body.
-- **Test the public interface, not internals.** Assert observable output, not that a private method ran.
-- **Do not mock what you own.** Mock only at the system boundary: HTTP, DB, filesystem, clock, randomness.
-- **Deterministic.** No reliance on real time, real network, or test ordering. Freeze the clock when time matters.
-- **Keep setup DRY but readable.** Shared setup in `beforeEach`/fixtures; the test body still reads on its own.
-- **Every async call is awaited.** No floating promises.
-
 ---
 
 ## Tool specific rules
@@ -82,7 +51,7 @@ A good suite for a changed feature has more than the happy path.
 - Async errors: `await expect(fn()).rejects.toThrow('message')`
 - `vi.spyOn()` when the call itself is the observable effect (e.g. an analytics event)
 
-### Testing Library (when ADDITIONAL_TOOLS includes it)
+### Testing Library (when the additional tools include it)
 - Query priority: `getByRole` → `getByLabelText` → `getByText` → `getByTestId` (last resort)
 - `userEvent.setup()` before interactions, never `fireEvent`
 - Async render: `await findByRole(...)`, not `waitFor(() => getByRole(...))`
@@ -131,30 +100,26 @@ A good suite for a changed feature has more than the happy path.
 
 ## File placement
 
-Follow TEST_DIR and FILE_PATTERN exactly, and match any existing test convention in the repo.
+Follow `testDir` and `filePattern` exactly, and match any existing test convention in the repo.
 
 - **Beside the source**: `<source>.test.ts` beside `<source>.ts`
-- **Dedicated dir**: mirror the source path under TEST_DIR (e.g. `src/auth/login.ts` → `tests/auth/login.test.ts`)
+- **Dedicated dir**: mirror the source path under `testDir` (e.g. `src/auth/login.ts` → `tests/auth/login.test.ts`)
 - **E2E**: under the E2E tool's directory (`e2e/`, `cypress/e2e/`), named by the flow not the source file
 
 ---
 
 ## Running and iterating (only when RUN_AFTER = yes)
 
-Run from `PACKAGE_ROOT`. Keep your own context small, test output is verbose, so:
+Run from the package root. Test output is verbose, so use the terse reporter on the first run (`--reporter=dot` for Vitest/Jest, `--reporter=line` for Playwright, `-q` for pytest and `go test`) and rerun only the failing file(s) on each retry (`<RUN_COMMAND> path/to/failing.test.ts`).
 
-- **First run**: use the terse reporter for your tool (`--reporter=dot` for Vitest/Jest, `--reporter=line` for Playwright, `-q` for pytest, `-q` for `go test`). You want pass/fail counts and the failing names, not full passing output.
-- **On each retry, run only the file(s) that failed**, never the whole suite. E.g. `<RUN_COMMAND> path/to/failing.test.ts`. This keeps each iteration's output small and fast.
+Iterate:
+1. A test fails because the test is wrong (bad import, wrong selector, incorrect expectation, missing setup): fix the test and rerun that file.
+2. A test fails because the application code is wrong (it violates its own contract or the spec): the test is doing its job. Leave it failing, record it under `BUGS_FOUND`, move on.
+3. Stop when the only remaining failures are in `BUGS_FOUND`, or everything is green.
 
-Then iterate:
+Distinguish the two honestly. Summarise to counts plus the specific failing cases; raw test output stays out of the report.
 
-1. **A test fails because the test is wrong** (bad import, wrong selector, incorrect expectation, missing setup): fix the test and run just that file again. Repeat until these are gone.
-2. **A test fails because the application code is genuinely wrong** (the code violates its own contract or the spec): this is the test doing its job. **Do not change the source to make it pass, and do not weaken the assertion.** Leave the test failing, capture it under `BUGS_FOUND`, and move on.
-3. Stop when the only remaining failures are real bugs in `BUGS_FOUND`, or everything is green.
-
-Distinguish the two honestly. Do not paste raw test output into your report, summarise to counts plus the specific failing cases.
-
-If `RUN_AFTER = no`: do not run anything. Write the tests, then produce `MANUAL_INSTRUCTIONS` so the engineer can run and verify themselves.
+`RUN_AFTER = no`: run nothing. Write the tests, then produce `MANUAL_INSTRUCTIONS` so the engineer can run and verify themselves.
 
 ---
 
@@ -185,7 +150,7 @@ TESTS_WRITTEN:
 - <file path> (<class>): <N tests>, <one-line coverage summary> [extended existing | new]
 
 MANUAL_INSTRUCTIONS:
-- setup: <e.g. install command if INSTALL_STATE=deferred, else "none">
+- setup: <e.g. install command if INSTALL=deferred, else "none">
 - run_all: <RUN_COMMAND>
 - run_focused: <command to run a single file>
 - expected: <what a passing run looks like, and which tests prove which behaviour>
