@@ -29,7 +29,7 @@ Resolve where hero images, avatars, product/gallery photos, logos, illustrations
 
 **Step 2: Look for matching project assets** (your file tools): search (ignoring `node_modules`, `.git`) for directories named `assets`, `images`, `img`, `media`, or `public`; scan them for filenames plausibly matching what the UI needs (hero, avatar, logo, product, …). Also check `design.md`/the design reference for named or pictured assets.
 
-**Step 3: If no matching assets are found, ask** (as above; never silently invent paths, emoji, or blank boxes):
+**Step 3: If no matching assets are found, ask** (as above, rather than inventing paths, emoji, or blank boxes):
 - **question**: "This UI needs <list what, e.g. a hero image + 3 product photos> but I found no matching assets in the project. How should I source them?"
 - **header**: "Assets"
 - **options**:
@@ -61,14 +61,14 @@ When the real source lands (the feature's data integration task, or the Facade w
 
 ### Phase 0: Design the full product surface (the gate, screen builds)
 
-Pass 1 from the guide's bar: design before you integrate. A gate, not advice, on every screen (auth, dashboard, feed, pricing, profile, detail, list/search, onboarding, settings, checkout, empty state, 404). No markup until the whole surface is designed; not done until it clears the bar's disqualifiers. You are a senior product designer, not a form wirer.
+Pass 1 from the guide's bar: design before you integrate, on every screen (auth, dashboard, feed, pricing, profile, detail, list/search, onboarding, settings, checkout, empty state, 404). No markup until the whole surface is designed, and the phase is done when it clears the bar's disqualifiers.
 
-**Commit the composition first, in writing.** List the sections top to bottom and the brand, copy, and content in each, in the design system's language. Ship to the ambition of a standalone product; never the bare functional widget (a lone form, an unstyled table, a raw list with no header), the exact stub the bar disqualifies.
+**Commit the composition first, in writing.** List the sections top to bottom and the brand, copy, and content in each, in the design system's language, to the ambition of a standalone product rather than the bare functional widget the bar disqualifies.
 
 A complete product screen carries, cohesive and branded:
-- **Brand**: logo/wordmark, consistent; none → derive one from the product name, never an empty corner.
-- **Context and copy**: real product specific copy (headline, supporting line, honest microcopy) from the product's purpose (`AGENTS.md`, spec intent, scope), never lorem ipsum.
-- **A considered layout, not a lone box.** Compose the whole page. Calibrate to what a senior designer ships for THIS screen; the list is a sample, not a checklist:
+- **Brand**: logo/wordmark, consistent; none → derive one from the product name rather than leave an empty corner.
+- **Context and copy**: real product specific copy (headline, supporting line, honest microcopy) from the product's purpose (`AGENTS.md`, spec intent, scope), not lorem ipsum.
+- **A considered layout, not a lone box.** Compose the whole page, calibrated to what a senior designer ships for this screen; the list is a sample, not a checklist:
   - **Auth**: branded card or two pane (brand/value/visual + form), secondary links, light social proof.
   - **Dashboard / feed**: app shell (header, nav, user menu), title/context, real hierarchy, a proper empty state.
   - **List / table / search**: header, filters/search, the collection with hierarchy and pagination, empty and no results states.
@@ -128,39 +128,33 @@ Every interactive element needs a visible, distinct treatment for each state its
 - **Error**: an error token treatment with the message tied to the field through the accessibility API.
 - **Empty**: an informative empty state, never blank space.
 
-Motion uses token durations/easings (fast for colour/opacity, normal for layout reveals, slower for large panels). Always respect the platform's reduced motion setting and cut or minimise motion when it is on; some users get motion sickness.
+Motion uses token durations/easings (fast for colour/opacity, normal for layout reveals, slower for large panels), and respects the platform's reduced motion setting (cut or minimise motion when it is on).
 
 ---
 
 ### Phase 5: Accessibility (platform native)
 
-Not an end of build checklist; it is built into every decision in Phases 1 to 4. Review and enforce here, checking light and dark themes separately.
+Built into every decision in Phases 1 to 4; review and enforce here, checking light and dark themes separately. Build it with the platform's own semantic primitives and accessibility API (ARIA over semantic HTML on web; a mobile toolkit's own accessibility properties elsewhere), preferring native accessible primitives and supplementing with the API only to fill gaps. `checklist.md` is the pass/fail gate you work through before reporting and owns the requirements and thresholds (pointer free operation, focus, names and roles and states, contrast, dialogs, tokens, responsive, states); work through it there. Three items it does not carry:
 
-**This section and `checklist.md` do different jobs.** This is the reference for HOW to build it; `checklist.md` is the pass/fail gate you work through before reporting, and it owns the thresholds (contrast ratios, touch target sizes, focus indicator). Read them there rather than restating them here.
-
-Build accessibility with the platform's own semantic primitives and accessibility API. The requirements are the same on every platform; the mechanics are the platform's (on web that is ARIA over semantic HTML; mobile toolkits expose the same ideas through their own accessibility properties):
-
-- **Operable without a pointer.** Every interactive element is reachable and operable by keyboard (web/desktop) or the platform's assistive navigation (mobile), in reading order. Composite widgets (tabs, menus, dialogs, accordions, listboxes) follow the platform's accessibility guidance for that pattern. Opening an overlay moves focus into it and returns focus to the trigger on close; offer a skip to content affordance where the platform has one.
-- **Name, role, state.** Prefer native accessible primitives; supplement with the accessibility API only to fill gaps: an accessible name for a control with no visible label (an icon only button), a description for hint/error text, the expanded/selected/checked/disabled state of a control, and live announcements for dynamic updates at the right urgency (alert for errors, status for non urgent). Hide decorative elements from assistive tech.
-- **Images and media.** A meaningful image carries a description of its content and purpose; a decorative one is hidden from assistive tech; a complex visual gets a longer description nearby.
-- **Content hidden but announced.** Expose content to assistive tech that is not shown visually using the platform's visually hidden mechanism, never one that also hides it from assistive tech.
+- **Skip to content.** Offer a skip to content affordance where the platform has one.
+- **Content hidden but announced.** Expose content to assistive tech that is not shown visually using the platform's visually hidden mechanism, not one that also hides it from assistive tech.
 - **Screen metadata and direction.** Set the platform's per screen metadata (language, a unique descriptive title/label), and support right to left layouts using the platform's direction aware layout, not hardcoded left/right.
 
 ---
 
-### Phase 6: Audit your own work before you report (the enforcement)
+### Phase 6: Audit your own work before you report
 
-The build is not done until you have checked it. This step catches a build that quietly fell back to bare minimum.
+This step catches a build that quietly fell back to bare minimum.
 
-- **Audit against the bar's disqualifiers** (guide top) and this page's `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it, do not report around it.
-- **Look at it, if you can.** Render it and actually look, on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes. Fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal.
+- **Audit against the bar's disqualifiers** (guide top) and this page's `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it rather than report around it.
+- **Look at it, if you can.** Render it on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes, and fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal.
 - **Report the audit.** State what you checked, and if you rendered it, what you saw and fixed.
 
 ---
 
 ## Report
 
-Lead with the headline, then Next, then a Heads up only if there is one (per `docs/conventions.md`). Everything else is in the files. Template:
+Headline, then Next, then a Heads up only if there is one. Template:
 
 ```
 **Built <name> (<file paths>) · <full product surface | component>, WCAG AA, self check passed.**
@@ -168,6 +162,6 @@ Next: /check verify <feature>
 Heads up: invented for you to review, swap for the real thing · <brand/wordmark · tagline · copy · placeholder assets>.   (omit the whole line if nothing was invented)
 ```
 
-Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look; otherwise do not list the passing checks (semantic HTML, keyboard, screen reader, tokens are the guide's bar, not a report field). The design source, stack, fonts, and token file are recorded in `design.md` and the code, not here. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
+Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look; the passing checks, the design source, stack, fonts, and token file are in `design.md` and the code (shape per `docs/conventions.md`).
 
 ---

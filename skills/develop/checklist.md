@@ -1,6 +1,6 @@
 # UI Accessibility and Token Checklist
 
-Loaded by /develop (UI track) during Phase 5. Work through each section. Items marked **required** must pass before the skill is complete. Best effort items should be completed where scope allows. The requirements are the same on every platform; build them with the platform's own semantic primitives and accessibility API (on web that is semantic HTML plus ARIA; mobile toolkits expose the same ideas their own way).
+Loaded by /develop (UI track) during Phase 5. Work through each section: **required** items pass before you report, best effort items where scope allows. The requirements are the same on every platform; build them with the platform's own semantic primitives and accessibility API (on web that is semantic HTML plus ARIA; mobile toolkits expose the same ideas their own way).
 
 ---
 
