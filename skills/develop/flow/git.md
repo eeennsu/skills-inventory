@@ -8,7 +8,7 @@ Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`p
 
 ## Branch (before building, in the freshness & collaboration check)
 
-- On the default branch (`main`/`master`) → **offer to branch** (recommended): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on the default branch.
+- On the default branch (`main`/`master`) → **offer to branch** (recommended): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`), so the build lands on a feature branch, not the default one. Declined → say the build will land on the default branch and confirm before you start.
 - On a feature branch already → reuse it; do not create another.
 - Resuming a half built feature (Step 3) → check out that feature's branch first if it exists and you are not on it.
 - Use the change type for the prefix when it is not a feature (`fix/`, `refine/`), else the setting's default.
@@ -19,15 +19,15 @@ Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`p
 - `end-of-build` → one commit when the build lands.
 - `manual` → never commit; the engineer does.
 
-Message: a **one line Conventional Commit subject**, no prose body, plus the `Co-Authored-By` trailer (required). Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope from the feature, summary in the imperative:
+Message: a **one line Conventional Commit subject**, no prose body, plus the `Co-Authored-By` trailer your agent uses (required). Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope from the feature, summary in the imperative:
 
 ```
 feat(auth): add session persistence
 
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+Co-Authored-By: <agent and model name> <noreply@anthropic.com>
 ```
 
-The why lives in the spec and the PR, never in the commit body (single source). Commit only what actually landed and typechecks; never commit a half done milestone. Never `git push` here (that is `/document` at PR time, confirmed).
+The why lives in the spec and the PR, not the commit body (single source). Commit only what actually landed and typechecks, a whole milestone at a time. Never `git push` here (that is `/document` at PR time, confirmed).
 
 ## Report
 

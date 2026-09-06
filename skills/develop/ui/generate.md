@@ -2,11 +2,9 @@
 
 ## Path B: No source, establish the system, then build (design first)
 
-This is case 4 from the guide: nothing was provided, so you establish the design system, then build to the bar. Design first, integrate second.
+Nothing was provided, so you establish the design system, then build to the bar. Design first, integrate second.
 
-**Prefer a proven design skill when one is available** (Anthropic's `frontend-design` on Claude Code, Codex's frontend skill, or a design MCP): it sets the visual direction with the same craft that makes the chat app's output good. With none available, derive the system from B2. Either way the token values land in the project's styling/theme system and the art direction lands in `design.md`.
-
-There are no bundled brand templates. You do not copy a design system, you derive one and prove it holds up.
+**Prefer a proven design skill when one is available** (the `frontend-design` skill, your agent's own frontend skill, or a design MCP): it sets the visual direction with the same craft that makes the chat app's output good. With none available, derive the system from B2. Either way the token values land in the project's styling/theme system and the art direction lands in `design.md`. There are no bundled brand templates: you derive a system and prove it holds up.
 
 ### B1: Find the direction (a reference if one exists, else a mood)
 
@@ -20,8 +18,8 @@ Ask for a reference first; a real one beats anything you invent, and engineers o
   - Nothing, suggest one      "I'll pick a direction and derive it"   (recommended)
 ```
 
-- **A screenshot or Figma after all?** Stop and route back through the guide's Step 0 (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.
-- **A site or brand URL** → fetch it (no web capability on the main thread: spawn the read only `researcher` subagent on the cheapest model). Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
+- **A screenshot or Figma after all?** Stop and route back through the guide's *Design source* table (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.
+- **A site or brand URL** → fetch it (no web capability on the main thread: spawn the read only researcher, the `researcher` subagent type on Claude Code). Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
 - **A design.md URL** → fetch, validate it has colors and typography, adopt it, then run the B2 checks.
 - **Describe a style** → their words plus the aesthetic guide below, into B2.
 - **Nothing** → ask the mood, then derive.
@@ -38,9 +36,9 @@ The mood sets four things only: canvas polarity, accent saturation, type persona
 
 ### B2: Derive the tokens, do not recall them
 
-Never emit a palette from memory. Derive it, then verify it, then write it. State the values in chat as you go so the engineer can push back before you touch CSS.
+Derive the palette, then verify it, then write it; a palette recalled from memory is a guess. State the values in chat as you go so the engineer can push back before you touch CSS.
 
-**1. Accent.** Choose ONE accent hue that fits the direction. Name the exact hex. A second accent is a decision, not a default; a system with one accent and a good neutral ladder looks more designed than one with three.
+**1. Accent.** Choose one accent hue that fits the direction. Name the exact hex. A second accent is a decision, not a default; a system with one accent and a good neutral ladder looks more designed than one with three.
 
 **2. Neutrals.** Build one lightness ladder for the whole system, from canvas to ink. Six steps, each a clear visual step from the last, all sharing a slight hue tint from the accent so the greys feel intentional rather than default:
 
@@ -64,7 +62,7 @@ Then the semantic pair `--color-success` and `--color-error`, and `--color-on-ac
 - `--color-border` against `--color-surface`: **3:1** when the border is the only thing marking a control (an input, a button outline, a focus ring). A purely decorative divider may go lower.
 - Large text (24px, or 19px bold) and icons: 3:1
 
-Check **light and dark separately**. A ladder that passes in light frequently fails inverted. Any pair that fails: adjust that step's lightness and recompute. Do not ship a failing pair with a note; fix it. Report the final ratios in the build report.
+Check **light and dark separately**. A ladder that passes in light frequently fails inverted. Any pair that fails: adjust that step's lightness and recompute (fix it rather than ship it with a note). Report the final ratios in the build report.
 
 **4. Type.** One sans for the whole system unless the direction demands a display face; then two, never three. Use a modular scale rather than picked numbers, so the sizes relate to each other:
 
@@ -78,7 +76,7 @@ Check **light and dark separately**. A ladder that passes in light frequently fa
 
 **7. Write the values into the project's styling/theme system** (its token or theme file), per B3. That is the single source of truth for colors, typography, spacing, radius, shadows, and motion.
 
-**8. Write `design.md` as ART DIRECTION only**, never a copy of the token values, those live in CSS:
+**8. Write `design.md` as art direction only** (the token values live in CSS):
 
 ```yaml
 ---
