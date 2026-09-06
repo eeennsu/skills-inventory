@@ -22,15 +22,11 @@ Neither mode edits code. `verify` points failures at `/debug` or `/develop`; `re
 
 ## Pick the mode (route before doing anything else)
 
-First step, before reading any mode file or touching the repo. Look at what followed `/check`:
+Look at what followed `/check` before reading any mode file or touching the repo:
 
-- **Starts with `verify` (or `run`)** → read `modes/verify.md`, follow it fully. Pass remaining arguments (feature name, scope) through.
-- **Starts with `review`** → read `modes/review.md`, follow it fully. Pass the steering through unchanged (e.g. `/check review with opus`, `/check review uncommitted`).
-- **No mode word, or ambiguous** (bare `/check`, or a feature name with no mode like `/check auth`) → do NOT guess, do NOT default. Show the two options as a plain text panel and **stop and wait** for the engineer's choice.
-
-**How to present the choice (plain text, works on every agent, no interactive modal):**
-
-Print exactly this, then stop and wait. Do not assume `verify` until they answer. Route on their typed word (`verify` / `review` / `both`).
+- Starts with `verify` (or `run`): read `modes/verify.md` and follow it. Pass the remaining arguments (feature name, scope) through.
+- Starts with `review`: read `modes/review.md` and follow it. Pass the steering through unchanged (e.g. `/check review with opus`, `/check review uncommitted`).
+- No mode word (bare `/check`, or a feature name alone like `/check auth`): print exactly this panel and wait for the typed word (`verify` / `review` / `both`). There is no default mode, so `verify` is not assumed.
 
 ```
 Which check do you want to run? Type one:
@@ -39,14 +35,10 @@ Which check do you want to run? Type one:
   • both    verify first, then review
 ```
 
-No interactive picker or modal: a typed choice shown inline behaves the same in every AI tool. (The `argument-hint` frontmatter also surfaces `verify | review` in Claude Code autocomplete; other tools ignore it, which is why this inline panel is the portable path.)
+The panel is plain text rather than a picker because a typed choice shown inline behaves the same in every AI tool. A feature name given without a mode (`/check auth`) is carried as the target once they pick.
 
-If a feature name came with no mode (`/check auth`), carry it as the target once they pick; still ask the mode.
-
-Do not mix modes in one run. On **both**, do `verify` first, then offer `review` next.
+One mode per run. On `both`, do `verify` first, then offer `review` next.
 
 ## Portability (any OS, any agent)
 
-Any Agent Skills client on macOS, Linux, or Windows. `git` is the only required CLI. Other shell snippets are POSIX reference, not literal scripts: use your agent's own cross platform file, process, and browser tools. Each mode file adds its own portability notes. No subagent support falls back to inline, noted per mode.
-
-Bundled files: `modes/verify.md`, `modes/review.md`, plus `review-agent-prompt.md` and `review-guide.md` for review. Read only the mode file you routed to; resolve the review bundled files to absolute paths when spawning the reviewer.
+`git` is the only required CLI; other shell snippets are reference, use your agent's own file, process, and browser tools. Read only the mode file you routed to. `modes/review.md` also uses `review-agent-prompt.md` and `review-guide.md`, resolved to absolute paths when spawning the reviewer.

@@ -1,24 +1,27 @@
 # Test Mode: setup (first run only, when `NO_PREFS`)
 
-Read this only when `test-preferences.json` is absent. It holds the two first run only steps. Ordering in the main flow: do Step 4 here, return to SKILL.md Step 5 (installation check), then do Step 6 here, then continue at SKILL.md Step 7.
+Read only when `test-preferences.json` is absent. Order: detection and questions here, then SKILL.md *Install check*, then *Save preferences* here, then continue at SKILL.md *Pointers*.
 
-## Step 4: Stack detection and first run questions
+## Stack detection
 
-With file tools (not shell utilities), determine:
+With file tools:
 - Package manager by lockfile: `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lockb` → bun, `package-lock.json` → npm.
 - Language and framework: `package.json` for `next`/`vite`/`nuxt`/`svelte`/`react`; `pyproject.toml` (pytest/unittest) → Python; `go.mod` → Go; `Cargo.toml` → Rust.
 - Installed test tools: `vitest`/`jest`/`@playwright/test`/`cypress`/`@testing-library/*` in `package.json`. A different runner already in use (`bun test`, `node:test`, `ava`, `deno test`, etc.): detect and use it instead of installing a new one.
 
-**Q0: No test setup at all? Don't assume they want one.** No test tool installed (whole repo, or this package in a monorepo): first check for a deliberate no test runner convention.
-- Stated in the nearest `AGENTS.md` or governing spec (e.g. "no test runner, typecheck + `/check verify` is the gate"): respect it, don't push a framework. Save the **gate shape** of `test-preferences.json` (Step 6), run the project's typecheck/lint as the gate, point to `/check verify` for behavior. Report: "This project gates on typecheck + `/check verify`, not a test suite. Ran the typecheck gate; use `/check verify` to confirm behavior."
-- Not stated: ask (don't default to installing): "This has no test setup. How do you want to gate changes here?" → `Set up a test framework` (→ Q1, install with confirmation) · `No test runner, typecheck + /check verify` (→ save the gate shape, run typecheck, defer behavior to `/check verify`; never install) · `Just typecheck for now` (→ also the gate shape).
-- Per package in a monorepo: a package with no tests by design gates on typecheck/`/check verify` even if a sibling has a full suite; apply per resolved package root.
+## Questions
 
-Skip Q1 unless the engineer chose "set up a framework".
+Route on what detection found. In a monorepo, route per resolved package root: a package with no tests by design gates on typecheck/`/check verify` even if a sibling has a full suite.
 
-**Q1: Framework for unit/integration** (first run, engineer opted to set up tests)
+| Situation | Do |
+|---|---|
+| No test tool installed, and the nearest `AGENTS.md` or governing spec states a no test runner convention (e.g. "no test runner, typecheck + `/check verify` is the gate") | Respect it, no framework pushed: save the gate shape, run the project's typecheck/lint as the gate, report "This project gates on typecheck + `/check verify`, not a test suite. Ran the typecheck gate; use `/check verify` to confirm behavior." Stop. |
+| No test tool installed, nothing stated | Ask Q0. `Set up a test framework` → Q1 (install with confirmation). `No test runner, typecheck + /check verify` or `Just typecheck for now` → gate shape, run typecheck, defer behavior to `/check verify`; nothing installed. |
+| A test tool is installed, or Q0 chose a framework | Q1. Then Q2 only if `E2E_RELEVANT = yes`. Then Q3 only for JS/TS with a **component** or **page/flow** file in scope and React/Vue/Svelte detected. |
 
-Filter by detected language. List an already installed tool first with `(already installed)` appended and treat it as recommended. The `(recommended)` tags below mark today's common default per language, not a mandate: prefer whatever the project or team already uses, and the picker's Other slot takes any choice.
+**Q0**: "This has no test setup. How do you want to gate changes here?" with the three options above; no default toward installing.
+
+**Q1: Framework for unit/integration.** Filter by detected language. List an already installed tool first with `(already installed)` appended and treat it as recommended. The `(recommended)` tags below mark today's common default per language, not a mandate: prefer whatever the project or team already uses; the picker's Other slot takes any choice.
 
 | Language | Options (max 4) |
 |---|---|
@@ -34,7 +37,7 @@ Ask: "Which framework for unit & integration tests?"  (header: "Framework")
 - options: [filtered list]
 ```
 
-**Q2: E2E tool** (ask only if `E2E_RELEVANT = yes`)
+**Q2: E2E tool**
 
 ```
 Ask: "Pages/flows changed. Add end-to-end tests too?"  (header: "E2E")
@@ -43,7 +46,7 @@ Ask: "Pages/flows changed. Add end-to-end tests too?"  (header: "E2E")
 - "No E2E (unit/component only)": "Skip browser tests; cover pages at the component level"
 ```
 
-**Q3: Component testing addon** (JS/TS only, when any **component** or **page/flow** file is in scope and React/Vue/Svelte is detected)
+**Q3: Component testing addon**
 
 ```
 Ask: "Add component testing support?"  (header: "Components")
@@ -51,11 +54,9 @@ Ask: "Add component testing support?"  (header: "Components")
 - "No, logic tests only": "Plain module/function tests, no DOM rendering"
 ```
 
-Skip Q3 entirely if scope is logic/api/cli only.
+## Save preferences
 
-## Step 6: Save preferences
-
-Write `test-preferences.json` at the project root. It has two shapes, and which one you write depends on what the engineer chose at Q0.
+Write `test-preferences.json` at the project root. Two shapes; which one depends on the Q0 outcome.
 
 **Framework shape** (a runner is set up):
 
@@ -71,7 +72,7 @@ Write `test-preferences.json` at the project root. It has two shapes, and which 
 }
 ```
 
-**Gate shape** (the project gates without a runner, by convention or by the engineer's Q0 answer). `tool` is `null` and `gate` names the gate. Write both keys, never just one: `/test` reads `tool` to decide whether to write a suite, and `/check review` reads `gate` to tell a deliberate no runner project apart from one that simply never set tests up. A file with neither key is malformed.
+**Gate shape** (the project gates without a runner, by convention or by the engineer's Q0 answer). `tool` is `null` and `gate` names the gate. Write both keys: `/test` reads `tool` to decide whether to write a suite, and `/check review` reads `gate` to tell a deliberate no runner project apart from one that simply never set tests up. A file with neither key is malformed.
 
 ```json
 {

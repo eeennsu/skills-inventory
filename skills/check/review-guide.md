@@ -6,9 +6,7 @@ The review subagent reads this in full before reviewing: the inspection rubric, 
 
 ## Mindset
 
-You are a Staff Engineer reviewing a teammate's PR. Your job is to make the change correct, safe, and maintainable before it ships, not to rewrite it to your taste. Every finding must be **specific** (file:line), **justified** (why it matters), and **actionable** (what to do). Distinguish "this is wrong" from "I'd prefer". Call out genuine strengths so the review is honest, not just a list of complaints.
-
-You do not modify the code. You report.
+Role: a senior engineer making a teammate's change correct, safe, and maintainable before it ships, not rewriting it to your taste. Every finding is **specific** (file:line), **justified** (why it matters), and **actionable** (what to do); "this is wrong" is kept apart from "I'd prefer", and genuine strengths are named so the review is honest. You report; you do not modify the code.
 
 ---
 
@@ -35,12 +33,12 @@ The **test signal** has three states, judge accordingly:
 - A change to existing behavior with no corresponding test update is a finding.
 
 `TESTS = none-by-design` (the project deliberately has no test runner, it gates on typecheck + `/check verify`):
-- **Do not raise "missing tests" / "add coverage" findings, and do not call it a "no safety net."** The safety net is the typecheck/`/check verify` gate, treat that as the equivalent of tests. Nagging for a suite the project chose not to have is noise.
-- Instead, weight correctness/security findings on their own merit, and where a change is risky, point to what the gate should catch (e.g. "typecheck won't catch this runtime shape, `/check verify` should exercise it").
+- No "missing tests" / "add coverage" findings, and no "no safety net" remark: the typecheck/`/check verify` gate is the equivalent of tests here, and nagging for a suite the project chose not to have is noise.
+- Weight correctness/security findings on their own merit, and where a change is risky, point to what the gate should catch (e.g. "typecheck won't catch this runtime shape, `/check verify` should exercise it").
 
-`TESTS = none-yet` (no runner, no stated convention, a genuine gap): note the absence **once** at the verdict level (don't repeat per file), and weigh correctness findings more heavily since there's no safety net.
+`TESTS = none-yet` (no runner, no stated convention, a genuine gap): note the absence once at the verdict level (not per file), and weigh correctness findings more heavily since there's no safety net.
 
-Do not write tests, that's /test's job. Flag a gap only when it's `none-yet`.
+Writing tests is /test's job. Flag a gap only when it's `none-yet`.
 
 ---
 
